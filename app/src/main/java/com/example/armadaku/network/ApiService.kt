@@ -4,7 +4,7 @@ import com.example.armadaku.model.*
 import retrofit2.Response
 import retrofit2.http.*
 
-interface `ApiService.kt` {
+interface ApiService {
     @POST("auth/register")
     suspend fun register(@Body request: RegisterRequest): Response<ApiResponse<UserDto>>
 
