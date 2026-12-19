@@ -26,3 +26,10 @@ Aplikasi mobile berbasis Android (Kotlin & Jetpack Compose) untuk mendigitalisas
 - **Modul CRUDS Armada Bus (`BUS`)**: Implementasi `BusViewModel` dan `BusListScreen` dengan pencarian real-time, kartu status operasional (`Tersedia`, `Beroperasi`, `Servis`), serta form Tambah/Ubah/Hapus khusus peran `ADMIN`.
 - **Modul CRUDS Penugasan Pengemudi (`ASG`)**: Implementasi `AssignmentViewModel` dan `AssignmentListScreen` dengan pemilihan armada & driver untuk `ADMIN`, serta tombol pembaruan status perjalanan (`Berjalan` & `Selesai`) untuk `DRIVER`.
 - **Navigasi Dashboard & Otorisasi UI**: Integrasi `MainDashboardScreen` dengan `TopAppBar` informasi sesi pengguna dan `NavigationBar` dinamis berbasis peran.
+
+### 📅 Minggu 3 (15 Desember 2026 – 21 Desember 2026)
+- **Modul Riwayat Perawatan (`MNT`)**: Implementasi `MaintenanceViewModel` dan `MaintenanceListScreen` dengan pencarian *real-time*, pencatatan odometer, status servis (`Dijadwalkan`, `Proses`, `Selesai`), serta dialog Tambah/Ubah/Hapus untuk `ADMIN`.
+- **Modul Manajemen Pengguna (`USR`)**: Implementasi `UserViewModel` dan `UserListScreen` khusus `ADMIN` untuk pengelolaan akun `ADMIN` dan `DRIVER`.
+- **Penyimpanan Catatan Operasional Lokal (`.txt`)**: Implementasi `LocalNotesManager`, `NotesViewModel`, dan `NotesListScreen` berbasis *internal file storage* (`filesDir`) untuk `ADMIN` dan `DRIVER`, dilengkapi fitur ubah judul file (*rename* otomatis) dan konfirmasi hapus.
+- **Fitur Edit Profil Sendiri (`REQ-USR-02`)**: Penambahan fungsi `updateProfile` pada `AuthViewModel` dan dialog profil pengguna pada `TopAppBar` agar `ADMIN` maupun `DRIVER` dapat memperbarui nama lengkap dan nomor telepon.
+- **Integrasi Navigasi & Perbaikan UI**: Penyempurnaan `MainDashboardScreen` dengan navigasi `BottomBar` dinamis berbasis peran (5 tab `ADMIN`, 4 tab `DRIVER`), perbaikan jarak *padding* berlebih akibat `Scaffold` bersarang (`contentWindowInsets = WindowInsets(0.dp)`), serta pengujian akhir menyeluruh.
