@@ -49,6 +49,7 @@ fun NotesListScreen(notesViewModel: NotesViewModel) {
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        contentWindowInsets = WindowInsets(0.dp),
         floatingActionButton = {
             FloatingActionButton(onClick = {
                 editingNote = null

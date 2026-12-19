@@ -41,6 +41,7 @@ fun UserListScreen(userViewModel: UserViewModel) {
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        contentWindowInsets = WindowInsets(0.dp),
         floatingActionButton = {
             FloatingActionButton(onClick = {
                 editingUser = null

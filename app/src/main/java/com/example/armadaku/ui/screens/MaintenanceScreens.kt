@@ -44,6 +44,7 @@ fun MaintenanceListScreen(
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        contentWindowInsets = WindowInsets(0.dp),
         floatingActionButton = {
             if (isAdmin) {
                 FloatingActionButton(onClick = {
