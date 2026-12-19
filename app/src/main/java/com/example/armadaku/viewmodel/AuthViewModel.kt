@@ -21,7 +21,14 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     private val tokenManager = TokenManager(application)
     private val repository = ArmadaRepository(RetrofitClient.getApiService(application), tokenManager)
 
-    val currentUser: StateFlow<UserDto?> = tokenManager.userFlow.stateIn(
+    private val _updatedUser = MutableStateFlow<UserDto?>(null)
+
+    val currentUser: StateFlow<UserDto?> = combine(
+        tokenManager.userFlow,
+        _updatedUser
+    ) { savedUser, updated ->
+        if (savedUser == null) null else updated?.takeIf { it.id == savedUser.id } ?: savedUser
+    }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = null
@@ -43,6 +50,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             repository.login(email.trim(), password)
                 .onSuccess { user ->
+                    _updatedUser.value = null
                     _uiState.update { it.copy(isLoading = false) }
                     onSuccess(user)
                 }
@@ -86,8 +94,38 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun updateProfile(
+        namaBaru: String,
+        noTeleponBaru: String,
+        onSuccess: (String) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val user = currentUser.value ?: return
+        if (namaBaru.isBlank() || noTeleponBaru.isBlank()) {
+            onError("Nama lengkap dan nomor telepon wajib diisi")
+            return
+        }
+
+        val updatedDto = user.copy(
+            nama_lengkap = namaBaru.trim(),
+            no_telepon = noTeleponBaru.trim()
+        )
+
+        viewModelScope.launch {
+            repository.updateUser(user.id, updatedDto)
+                .onSuccess {
+                    _updatedUser.value = updatedDto
+                    onSuccess("Profil berhasil diperbarui")
+                }
+                .onFailure { err ->
+                    onError(err.message ?: "Gagal memperbarui profil")
+                }
+        }
+    }
+
     fun logout(onLoggedOut: () -> Unit) {
         viewModelScope.launch {
+            _updatedUser.value = null
             repository.logout()
             onLoggedOut()
         }
