@@ -40,8 +40,14 @@ class LocalNotesManager(private val context: Context) {
             .replace(Regex("\\s+"), "_")
             .ifBlank { "Catatan_${System.currentTimeMillis()}" }
 
-        val targetFileName = existingFileName ?: "$sanitizedTitle.txt"
-        val file = File(notesDir, targetFileName)
+        val newFileName = "$sanitizedTitle.txt"
+        val file = File(notesDir, newFileName)
+
+        if (existingFileName != null && existingFileName != newFileName) {
+            val oldFile = File(notesDir, existingFileName)
+            if (oldFile.exists()) oldFile.delete()
+        }
+
         file.writeText(content.trim(), Charsets.UTF_8)
 
         return LocalNote(
