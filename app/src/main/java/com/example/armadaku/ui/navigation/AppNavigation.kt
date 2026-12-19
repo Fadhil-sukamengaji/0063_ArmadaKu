@@ -1,10 +1,13 @@
 package com.example.armadaku.ui.navigation
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Description
@@ -15,6 +18,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -59,6 +63,7 @@ fun AppNavigation(authViewModel: AuthViewModel = viewModel()) {
             currentUser?.let { user ->
                 MainDashboardScreen(
                     user = user,
+                    authViewModel = authViewModel,
                     onLogout = {
                         authViewModel.logout {
                             navController.navigate("login") {
@@ -76,6 +81,7 @@ fun AppNavigation(authViewModel: AuthViewModel = viewModel()) {
 @Composable
 private fun MainDashboardScreen(
     user: UserDto,
+    authViewModel: AuthViewModel,
     onLogout: () -> Unit,
     busViewModel: BusViewModel = viewModel(),
     assignmentViewModel: AssignmentViewModel = viewModel(),
@@ -84,6 +90,7 @@ private fun MainDashboardScreen(
     notesViewModel: NotesViewModel = viewModel()
 ) {
     val isAdmin = user.role == "ADMIN"
+    var showProfileDialog by remember { mutableStateOf(false) }
 
     val tabs = remember(isAdmin) {
         buildList {
@@ -113,6 +120,9 @@ private fun MainDashboardScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = { showProfileDialog = true }) {
+                        Icon(Icons.Default.AccountCircle, contentDescription = "Profil Pengguna")
+                    }
                     IconButton(onClick = onLogout) {
                         Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Logout")
                     }
@@ -141,5 +151,67 @@ private fun MainDashboardScreen(
                 "notes" -> NotesListScreen(notesViewModel = notesViewModel)
             }
         }
+    }
+
+    if (showProfileDialog) {
+        var nama by remember { mutableStateOf(user.nama_lengkap) }
+        var telepon by remember { mutableStateOf(user.no_telepon) }
+        var statusMsg by remember { mutableStateOf<String?>(null) }
+
+        AlertDialog(
+            onDismissRequest = { showProfileDialog = false },
+            title = { Text("Profil Pengguna (${user.role})") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = user.email,
+                        onValueChange = {},
+                        label = { Text("Email (Tidak dapat diubah)") },
+                        enabled = false,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = nama,
+                        onValueChange = { nama = it },
+                        label = { Text("Nama Lengkap") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = telepon,
+                        onValueChange = { telepon = it },
+                        label = { Text("No. Telepon") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    statusMsg?.let { msg ->
+                        Text(
+                            text = msg,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    authViewModel.updateProfile(
+                        namaBaru = nama,
+                        noTeleponBaru = telepon,
+                        onSuccess = {
+                            showProfileDialog = false
+                        },
+                        onError = { err -> statusMsg = err }
+                    )
+                }) {
+                    Text("Simpan")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showProfileDialog = false }) {
+                    Text("Tutup")
+                }
+            }
+        )
     }
 }
